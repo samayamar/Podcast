@@ -1,0 +1,128 @@
+/* Zeiterfassung – mobil zuerst, nur System-Schriften (keine externen Fonts). */
+:root {
+  --hintergrund: #f6f7f9;
+  --flaeche: #ffffff;
+  --text: #1d232b;
+  --gedaempft: #5b6573;
+  --linie: #d9dee5;
+  --akzent: #1f5fa8;
+  --akzent-text: #ffffff;
+  --gut: #1e7a46;
+  --warnung: #9a5b00;
+  --warnung-bg: #fff4e0;
+  --fehler: #b3261e;
+  --fehler-bg: #fdecea;
+  --gut-bg: #e7f5ec;
+  --radius: 10px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --hintergrund: #14181d;
+    --flaeche: #1d232b;
+    --text: #e8ecf1;
+    --gedaempft: #a1abb8;
+    --linie: #333c47;
+    --akzent: #6aa6ec;
+    --akzent-text: #0d1a2a;
+    --gut: #6fd39a;
+    --warnung: #f0b45a;
+    --warnung-bg: #3a2c12;
+    --fehler: #f28b82;
+    --fehler-bg: #3c1d1b;
+    --gut-bg: #16301f;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  background: var(--hintergrund);
+  color: var(--text);
+}
+a { color: var(--akzent); }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 1.5rem 0 .75rem; }
+
+.kopf {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem 1rem; background: var(--flaeche); border-bottom: 1px solid var(--linie);
+}
+.marke { font-weight: 700; text-decoration: none; color: var(--text); }
+.menue { position: relative; }
+.menue summary { cursor: pointer; list-style: none; padding: .4rem .6rem; border-radius: 8px; }
+.menue summary::-webkit-details-marker { display: none; }
+.menue[open] summary { background: var(--hintergrund); }
+.menue nav {
+  position: absolute; right: 0; top: 2.6rem; min-width: 14rem;
+  display: flex; flex-direction: column; padding: .5rem;
+  background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+.menue nav a, .menue nav button.link { padding: .55rem .6rem; border-radius: 6px; text-decoration: none; color: var(--text); text-align: left; }
+.menue nav a:hover, .menue nav button.link:hover { background: var(--hintergrund); }
+.nav-titel { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--gedaempft); padding: .6rem .6rem .2rem; }
+.kennung { font-weight: 600; }
+
+.inhalt { max-width: 960px; margin: 0 auto; padding: 1rem; }
+.karte { background: var(--flaeche); border: 1px solid var(--linie); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; }
+.schmal { max-width: 26rem; margin-left: auto; margin-right: auto; }
+.gedaempft { color: var(--gedaempft); }
+.klein { font-size: .875rem; }
+
+.meldungen { list-style: none; padding: 0; margin: 0 0 1rem; }
+.meldung { padding: .7rem 1rem; border-radius: 8px; margin-bottom: .5rem; background: var(--gut-bg); }
+.meldung.error { background: var(--fehler-bg); color: var(--fehler); }
+.meldung.warning, .hinweis-warnung { background: var(--warnung-bg); color: var(--warnung); }
+.hinweis { padding: .7rem 1rem; border-radius: 8px; margin: .5rem 0 1rem; background: var(--warnung-bg); color: var(--warnung); }
+
+/* Formulare */
+form p, .feld { margin: 0 0 1rem; }
+label { display: block; font-weight: 600; margin-bottom: .25rem; }
+input[type=text], input[type=password], input[type=number], input[type=date], input[type=time], select, textarea {
+  width: 100%; padding: .65rem .7rem; font-size: 1rem; color: var(--text);
+  background: var(--flaeche); border: 1px solid var(--linie); border-radius: 8px;
+}
+input[type=checkbox] { width: 1.2rem; height: 1.2rem; vertical-align: middle; }
+label:has(input[type=checkbox]) { display: flex; gap: .5rem; align-items: center; font-weight: 500; }
+.helptext { display: block; font-size: .85rem; color: var(--gedaempft); }
+.errorlist { list-style: none; padding: 0; margin: .25rem 0; color: var(--fehler); font-size: .9rem; }
+
+.knopf, button:not(.link) {
+  display: inline-block; padding: .7rem 1.1rem; font-size: 1rem; font-weight: 600;
+  border: 0; border-radius: 8px; cursor: pointer; text-decoration: none;
+  background: var(--akzent); color: var(--akzent-text);
+}
+.knopf.zweit, button.zweit { background: transparent; color: var(--akzent); border: 1px solid var(--akzent); }
+.knopf.gefahr, button.gefahr { background: var(--fehler); color: #fff; }
+.knopf.gross, button.gross { width: 100%; padding: 1.1rem; font-size: 1.2rem; }
+button.link { background: none; border: 0; color: var(--akzent); cursor: pointer; font: inherit; padding: 0; }
+.knopfleiste { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.knopfleiste form { margin: 0; }
+
+/* Tabellen: am Handy horizontal scrollbar */
+.tabelle-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--flaeche); }
+th, td { padding: .55rem .6rem; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: top; }
+th { font-size: .85rem; color: var(--gedaempft); font-weight: 600; }
+td.zahl, th.zahl { text-align: right; font-variant-numeric: tabular-nums; }
+
+.etikett { display: inline-block; padding: .1rem .5rem; border-radius: 999px; font-size: .8rem; background: var(--hintergrund); border: 1px solid var(--linie); }
+.etikett.gut { background: var(--gut-bg); color: var(--gut); border-color: transparent; }
+.etikett.warnung { background: var(--warnung-bg); color: var(--warnung); border-color: transparent; }
+.etikett.fehler { background: var(--fehler-bg); color: var(--fehler); border-color: transparent; }
+
+.geheim { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.3rem; letter-spacing: .05em; padding: .6rem .8rem; background: var(--hintergrund); border-radius: 8px; display: inline-block; user-select: all; }
+.qr svg { width: 220px; height: 220px; background: #fff; padding: 8px; border-radius: 8px; }
+
+@media (min-width: 720px) {
+  .inhalt { padding: 1.5rem; }
+  .raster-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+}
+.kopfzeile { justify-content: space-between; margin-bottom: .5rem; }
+.kopfzeile h1 { margin: 0; }
+form > div { margin: 0 0 1rem; }

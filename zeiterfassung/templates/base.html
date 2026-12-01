@@ -1,0 +1,47 @@
+{% load static %}<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false, "selfRequestsOnly": true}'>
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block titel %}Zeiterfassung{% endblock %} · Zeiterfassung</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" href="{% static 'icon.svg' %}" type="image/svg+xml">
+  <script src="{% static 'vendor/htmx-2.0.10.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <header class="kopf">
+    <a class="marke" href="{% url 'kern:start' %}">Zeiterfassung</a>
+    {% if user.is_authenticated %}
+      <details class="menue">
+        <summary aria-label="Menü">☰ <span class="kennung">{{ user.kennung }}</span></summary>
+        <nav>
+          {% block navigation %}
+          <a href="{% url 'kern:start' %}">Start</a>
+          {% if rolle_admin %}
+            <span class="nav-titel">Verwaltung</span>
+            <a href="{% url 'verwaltung:kennungen' %}">Kennungen</a>
+            <a href="{% url 'verwaltung:einstellungen' %}">Einstellungen</a>
+            <a href="{% url 'verwaltung:protokoll' %}">Protokoll</a>
+          {% endif %}
+          {% endblock %}
+          <span class="nav-titel">Konto</span>
+          <a href="{% url 'konten:passwort_aendern' %}">Passwort ändern</a>
+          <form method="post" action="{% url 'konten:abmelden' %}">{% csrf_token %}
+            <button type="submit" class="link">Abmelden</button>
+          </form>
+        </nav>
+      </details>
+    {% endif %}
+  </header>
+  <main class="inhalt">
+    {% if messages %}
+      <ul class="meldungen">
+        {% for m in messages %}<li class="meldung {{ m.tags }}">{{ m }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+    {% block inhalt %}{% endblock %}
+  </main>
+</body>
+</html>

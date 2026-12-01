@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titel %}Start{% endblock %}
+{% block inhalt %}
+<h1>Hallo {{ user.kennung }}</h1>
+<div class="karte">
+  <p>Rollen: {{ user.rollen_text }}</p>
+  {% if rolle_admin %}<p><a href="{% url 'verwaltung:kennungen' %}">Kennungen verwalten</a></p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titel %}Protokoll{% endblock %}
+{% block inhalt %}
+<h1>Protokoll (Verwaltung)</h1>
+<div class="tabelle-wrap">
+<table>
+  <thead><tr><th>Zeitpunkt</th><th>Durch</th><th>Betrifft</th><th>Aktion</th><th>Details</th></tr></thead>
+  <tbody>
+  {% for e in eintraege %}
+    <tr>
+      <td>{{ e.zeitpunkt|date:"d.m.Y H:i" }}</td>
+      <td>{{ e.akteur_kennung }}</td>
+      <td>{{ e.betroffen|default:"–" }}</td>
+      <td>{{ e.aktion }}</td>
+      <td class="klein">
+        {% if e.vorher %}<div>vorher: {{ e.vorher }}</div>{% endif %}
+        {% if e.nachher %}<div>nachher: {{ e.nachher }}</div>{% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="gedaempft">Noch keine Einträge.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

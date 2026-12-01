@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titel %}Anmelden{% endblock %}
+{% block inhalt %}
+<div class="karte schmal">
+  <h1>Anmelden</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="gross">Anmelden</button>
+  </form>
+  <p class="gedaempft klein">Passwort vergessen? Bitte an die Verwaltung wenden – nur dort kann es zurückgesetzt werden.</p>
+</div>
+{% endblock %}

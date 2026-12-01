@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titel %}Erstpasswort{% endblock %}
+{% block inhalt %}
+<div class="karte schmal">
+  <h1>{% if neu %}Kennung angelegt{% else %}Passwort zurückgesetzt{% endif %}</h1>
+  <p>Kennung: <strong>{{ kennung.kennung }}</strong></p>
+  <p>Vorläufiges Passwort:</p>
+  <p><span class="geheim">{{ passwort }}</span></p>
+  <p class="hinweis">Dieses Passwort wird nur jetzt angezeigt. Bitte persönlich übergeben
+  (nicht per E-Mail). Es muss bei der ersten Anmeldung geändert werden.</p>
+  <a class="knopf" href="{% url 'verwaltung:kennungen' %}">Zurück zur Übersicht</a>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titel %}{% if neu %}Neue Kennung{% else %}{{ kennung.kennung }}{% endif %}{% endblock %}
+{% block inhalt %}
+<div class="karte schmal">
+  <h1>{% if neu %}Neue Kennung{% else %}Kennung {{ kennung.kennung }}{% endif %}</h1>
+  {% if neu %}<p class="gedaempft klein">Das Erstpasswort wird nach dem Speichern einmalig angezeigt.</p>{% endif %}
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <div class="knopfleiste">
+      <button type="submit">Speichern</button>
+      <a class="knopf zweit" href="{% url 'verwaltung:kennungen' %}">Abbrechen</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

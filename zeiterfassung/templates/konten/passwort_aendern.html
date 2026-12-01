@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titel %}Passwort ändern{% endblock %}
+{% block inhalt %}
+<div class="karte schmal">
+  <h1>{% if erstpasswort %}Neues Passwort festlegen{% else %}Passwort ändern{% endif %}</h1>
+  {% if erstpasswort %}<p>Sie haben ein vorläufiges Passwort erhalten. Bitte legen Sie jetzt ein eigenes fest.</p>{% endif %}
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Speichern</button>
+  </form>
+</div>
+{% endblock %}

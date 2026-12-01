@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titel %}Zwei-Faktor-Anmeldung einrichten{% endblock %}
+{% block inhalt %}
+<div class="karte schmal">
+  <h1>Zwei-Faktor-Anmeldung einrichten</h1>
+  <p>Für Ihre Rolle ist ein zweiter Faktor vorgeschrieben.</p>
+  <ol>
+    <li>Öffnen Sie eine Authenticator-App (z. B. FreeOTP, Aegis, Google Authenticator, Microsoft Authenticator).</li>
+    <li>Scannen Sie den QR-Code – oder geben Sie den Schlüssel von Hand ein.</li>
+    <li>Tragen Sie den angezeigten 6-stelligen Code unten ein.</li>
+  </ol>
+  <div class="qr">{{ qr_svg }}</div>
+  <p class="klein gedaempft">Schlüssel:</p>
+  <p><span class="geheim">{{ geheimnis }}</span></p>
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Bestätigen</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titel %}Einstellungen{% endblock %}
+{% block inhalt %}
+<div class="karte schmal">
+  <h1>Einstellungen</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">Speichern</button>
+  </form>
+</div>
+{% endblock %}

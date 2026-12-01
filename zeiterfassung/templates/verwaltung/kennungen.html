@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block titel %}Kennungen{% endblock %}
+{% block inhalt %}
+<div class="knopfleiste kopfzeile">
+  <h1>Kennungen</h1>
+  <a class="knopf" href="{% url 'verwaltung:kennung_anlegen' %}">Neue Kennung</a>
+</div>
+<p class="gedaempft klein">Die Zuordnung von Kennungen zu Personen wird nicht in der App gespeichert.</p>
+<div class="tabelle-wrap">
+<table>
+  <thead><tr><th>Kennung</th><th>Rollen</th><th>Vorgesetzt</th><th>Status</th><th>Aktionen</th></tr></thead>
+  <tbody>
+  {% for k in kennungen %}
+    <tr>
+      <td><a href="{% url 'verwaltung:kennung_bearbeiten' k.pk %}"><strong>{{ k.kennung }}</strong></a></td>
+      <td>{{ k.rollen_text }}</td>
+      <td>{{ k.vorgesetzt|default:"–" }}</td>
+      <td>
+        {% if k.is_active %}<span class="etikett gut">aktiv</span>{% else %}<span class="etikett">deaktiviert</span>{% endif %}
+        {% if k.muss_passwort_aendern %}<span class="etikett warnung">Erstpasswort</span>{% endif %}
+      </td>
+      <td>
+        <div class="knopfleiste">
+          <form method="post" action="{% url 'verwaltung:passwort_zuruecksetzen' k.pk %}">{% csrf_token %}
+            <button class="link" type="submit">Passwort zurücksetzen</button></form>
+          <form method="post" action="{% url 'verwaltung:zwei_faktor_zuruecksetzen' k.pk %}">{% csrf_token %}
+            <button class="link" type="submit">2FA zurücksetzen</button></form>
+          <form method="post" action="{% url 'verwaltung:aktiv_umschalten' k.pk %}">{% csrf_token %}
+            <button class="link" type="submit">{% if k.is_active %}Deaktivieren{% else %}Aktivieren{% endif %}</button></form>
+        </div>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

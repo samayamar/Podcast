@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titel %}Zweiter Faktor{% endblock %}
+{% block inhalt %}
+<div class="karte schmal">
+  <h1>Zweiter Faktor</h1>
+  <form method="post">{% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit" class="gross">Weiter</button>
+  </form>
+  <p class="gedaempft klein">Kein Zugriff auf die App mehr? Die Verwaltung kann die Zwei-Faktor-Anmeldung zurücksetzen.</p>
+</div>
+{% endblock %}

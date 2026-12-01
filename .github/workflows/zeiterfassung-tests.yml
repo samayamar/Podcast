@@ -1,0 +1,49 @@
+# Tests und Lint für die Zeiterfassung (Unterordner zeiterfassung/)
+name: Zeiterfassung – Tests
+
+on:
+  push:
+    paths: ["zeiterfassung/**", ".github/workflows/zeiterfassung-tests.yml"]
+  pull_request:
+    paths: ["zeiterfassung/**", ".github/workflows/zeiterfassung-tests.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: zeiterfassung
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: zeit
+          POSTGRES_USER: zeit
+          POSTGRES_PASSWORD: zeit
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U zeit" --health-interval 5s --health-retries 10
+    env:
+      DJANGO_DEBUG: "1"
+      POSTGRES_HOST: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Systempakete für PDF-Export
+        run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: pytest
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Anwendungs-Image bauen
+        run: docker build -t zeiterfassung:ci zeiterfassung
