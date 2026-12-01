@@ -1,0 +1,18 @@
+# Getestet mit: ocrmypdf 17.14, presidio-analyzer 2.2.366, spacy 3.8.18, python-docx 1.2,
+#               cryptography 50.0, faker 40.6, Python 3.13, Tesseract 5.3 (Ubuntu 24.04)
+
+# Laufzeit
+ocrmypdf>=16.0
+presidio-analyzer>=2.2.350
+spacy>=3.7,<3.9
+python-docx>=1.1
+cryptography>=42.0
+
+# Tests / synthetische Testdokumente
+faker>=25.0
+pillow>=10.0
+img2pdf>=0.5
+pytest>=8.0
+
+# Das deutsche spaCy-Modell wird separat (einmalig) installiert:
+#   python -m spacy download de_core_news_lg
