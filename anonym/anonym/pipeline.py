@@ -57,6 +57,7 @@ def konvertiere(
     zeilenmodus: str = "auto",
     drehen: bool = True,
     entzerren: bool = True,
+    jobs: int | None = None,
     ueberschreiben: bool = False,
     kdf_n_log2: int = tresor.STANDARD_N_LOG2,
 ) -> tuple[Ausgaben, Ergebnis]:
@@ -66,7 +67,7 @@ def konvertiere(
     aus = ausgabepfade(pdf, ordner, bericht_klartext)
     _pruefe_frei([aus.docx, aus.bericht, aus.zuordnung], ueberschreiben)
 
-    seiten = pdf_zu_seiten(pdf, drehen=drehen, entzerren=entzerren)
+    seiten = pdf_zu_seiten(pdf, drehen=drehen, entzerren=entzerren, jobs=jobs)
     text = seiten_aufbereiten(seiten, zeilenmodus)
     ergebnis = anonymisierer.anonymisiere(text)
 
