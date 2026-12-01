@@ -15,34 +15,101 @@ class OcrFehler(RuntimeError):
     pass
 
 
-def pdf_zu_seiten(pdf: str | Path, sprache: str = "deu", drehen: bool = True,
-                  entzerren: bool = True) -> list[str]:
-    """Führt OCR aus und liefert den Rohtext je Seite."""
-    import ocrmypdf
+# Seiten über dieser Kantenlänge (Pixel) werden nur für Tesseract verkleinert.
+# 7100 px ≈ 600 dpi bei A4 – mehr bringt für die Texterkennung nichts, kostet aber viel
+# Arbeitsspeicher (Scans mit 1200 dpi haben ~150 Megapixel pro Seite).
+VERKLEINERN_AB = 7100
+# Größte erlaubte Seitengröße in Megapixeln (Pillow warnt sonst ab ~89 MP, bricht ab ~179 MP ab)
+MAX_MEGAPIXEL = 1000
 
-    logging.getLogger("ocrmypdf").setLevel(logging.ERROR)
+
+class _LogSammler(logging.Handler):
+    """Sammelt OCRmyPDF-/Tesseract-Meldungen, um sie bei einem Fehler anzeigen zu können.
+    Tesseract meldet dort nur technische Hinweise, keinen erkannten Text."""
+
+    def __init__(self):
+        super().__init__(level=logging.INFO)
+        self.zeilen: list[str] = []
+
+    def emit(self, record):
+        try:
+            self.zeilen.append(record.getMessage())
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _fehlerbeschreibung(pdf: Path, e: BaseException, log: list[str]) -> str:
+    teile = [f"OCR fehlgeschlagen für {pdf.name}: {type(e).__name__}"]
+    if str(e).strip():
+        teile[0] += f": {str(e).strip()}"
+    ursache = e.__cause__
+    rc = getattr(ursache, "returncode", None)
+    programm = getattr(ursache, "cmd", None)
+    if rc is not None:
+        name = Path(str(programm[0] if isinstance(programm, (list, tuple)) else programm)).name
+        teile.append(f"  Programm: {name}, Rückgabewert {rc}")
+        if rc in (-9, 137):
+            teile.append(
+                "  → Der Prozess wurde vom System beendet, vermutlich zu wenig Arbeitsspeicher.\n"
+                "    Abhilfe: weniger Seiten parallel, z. B. --jobs 1, und andere Programme schließen."
+            )
+        elif rc in (-11, 139):
+            teile.append("  → Tesseract ist abgestürzt (Speicherzugriffsfehler).")
+    relevante = [z for z in log if z.strip()][-8:]
+    if relevante:
+        teile.append("  Letzte Meldungen von OCRmyPDF/Tesseract:")
+        teile.extend(f"    {z}" for z in relevante)
+    teile.append("  Tipp: mit --kein-entzerren --keine-drehung erneut versuchen; "
+                 "bei sehr großen Scans --jobs 1.")
+    return "\n".join(teile)
+
+
+def pdf_zu_seiten(pdf: str | Path, sprache: str = "deu", drehen: bool = True,
+                  entzerren: bool = True, jobs: int | None = None) -> list[str]:
+    """Führt OCR aus und liefert den Rohtext je Seite."""
+    import warnings
+
+    import ocrmypdf
+    from PIL import Image
+
+    # Große Scans sind legitim: Limit anheben, Warnung unterdrücken
+    Image.MAX_IMAGE_PIXELS = MAX_MEGAPIXEL * 1_000_000
+    warnings.filterwarnings("ignore", category=Image.DecompressionBombWarning)
+
+    ocr_log = logging.getLogger("ocrmypdf")
+    ocr_log.setLevel(logging.INFO)
+    ocr_log.propagate = False  # nichts ins Terminal, nur sammeln
+    sammler = _LogSammler()
+    ocr_log.addHandler(sammler)
+
     pdf = Path(pdf)
     # Privates Temp-Verzeichnis (0700), wird danach vollständig gelöscht
-    with tempfile.TemporaryDirectory(prefix="anonym_") as tmp:
-        ausgabe = Path(tmp) / "ocr.pdf"
-        seitentext = Path(tmp) / "text.txt"
-        try:
-            ocrmypdf.ocr(
-                pdf,
-                ausgabe,
-                language=[sprache],
-                sidecar=seitentext,
-                force_ocr=True,          # vorhandene Textebenen ignorieren, immer neu erkennen
-                rotate_pages=drehen,
-                deskew=entzerren,
-                output_type="pdf",
-                optimize=0,
-                progress_bar=False,
-            )
-        except Exception as e:  # noqa: BLE001 – OCRmyPDF wirft viele eigene Typen
-            # Nur Typ + Dateiname melden, keine Inhalte
-            raise OcrFehler(f"OCR fehlgeschlagen für {pdf.name}: {type(e).__name__}: {e}") from None
-        roh = seitentext.read_text(encoding="utf-8")
+    try:
+        with tempfile.TemporaryDirectory(prefix="anonym_") as tmp:
+            ausgabe = Path(tmp) / "ocr.pdf"
+            seitentext = Path(tmp) / "text.txt"
+            try:
+                ocrmypdf.ocr(
+                    pdf,
+                    ausgabe,
+                    language=[sprache],
+                    sidecar=seitentext,
+                    force_ocr=True,          # vorhandene Textebenen ignorieren, immer neu erkennen
+                    rotate_pages=drehen,
+                    deskew=entzerren,
+                    output_type="pdf",
+                    optimize=0,
+                    progress_bar=False,
+                    jobs=jobs,
+                    max_image_mpixels=MAX_MEGAPIXEL,
+                    tesseract_downsample_large_images=True,
+                    tesseract_downsample_above=VERKLEINERN_AB,
+                )
+            except Exception as e:  # noqa: BLE001 – OCRmyPDF wirft viele eigene Typen
+                raise OcrFehler(_fehlerbeschreibung(pdf, e, sammler.zeilen)) from None
+            roh = seitentext.read_text(encoding="utf-8")
+    finally:
+        ocr_log.removeHandler(sammler)
     return roh.split("\f")
 
 

@@ -107,6 +107,7 @@ def befehl_konvertieren(args) -> int:
                 zeilenmodus=args.zeilen,
                 drehen=not args.keine_drehung,
                 entzerren=not args.kein_entzerren,
+                jobs=args.jobs,
                 ueberschreiben=args.ueberschreiben,
             )
         except Exception as e:  # noqa: BLE001 – eine Datei darf den Ordnerlauf nicht abbrechen
@@ -227,6 +228,9 @@ def parser() -> argparse.ArgumentParser:
                    help="Zeilenumbrüche innerhalb von Absätzen (Standard: auto)")
     k.add_argument("--keine-drehung", action="store_true", help="Seiten nicht automatisch drehen")
     k.add_argument("--kein-entzerren", action="store_true", help="Seiten nicht gerade ausrichten")
+    k.add_argument("--jobs", type=int, metavar="N",
+                   help="Höchstens N Seiten gleichzeitig (Standard: alle CPU-Kerne; "
+                        "bei wenig Arbeitsspeicher oder sehr großen Scans 1 oder 2)")
     k.add_argument("--ueberschreiben", action="store_true", help="Vorhandene Ausgaben überschreiben")
     k.add_argument("--passwort-stdin", action="store_true", help="Passwort von stdin lesen (für Skripte)")
     k.set_defaults(func=befehl_konvertieren)

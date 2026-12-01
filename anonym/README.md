@@ -184,6 +184,7 @@ verwendet, sofern vorhanden.
 | `--mit-organisationen` | auch Firmen/Behörden anonymisieren (sonst nur im Prüfbericht) |
 | `--zeilen auto\|beibehalten\|verbinden` | Zeilenumbrüche im Absatz: `auto` verbindet umbrochenen Fließtext und lässt Adressblöcke unverändert |
 | `--keine-drehung`, `--kein-entzerren` | automatische Seitenausrichtung abschalten |
+| `--jobs N` | höchstens N Seiten gleichzeitig (bei wenig Arbeitsspeicher oder sehr großen Scans: `--jobs 1`) |
 | `--ueberschreiben` | vorhandene Ausgabedateien überschreiben |
 | `--passwort-stdin` | Passwort von der Standardeingabe lesen (für Skripte) |
 
@@ -237,6 +238,19 @@ sobald er an irgendeiner Stelle erkannt wurde.
 - Metadaten der anonymisierten .docx (Autor, Titel, Datum) sind neutral gesetzt.
 - Die Netzwerksperre ist im Test `tests/test_ende_zu_ende.py::test_netzwerk_ist_gesperrt`
   nachgewiesen. Alle Tests laufen mit dieser Sperre.
+
+## Probleme beheben
+
+**`OCR fehlgeschlagen … SubprocessOutputError`**: Tesseract ist abgebrochen. Die Meldung zeigt
+darunter den Rückgabewert und die letzten Meldungen von Tesseract.
+
+- *Rückgabewert -9 / „zu wenig Arbeitsspeicher“*: Weniger Seiten parallel verarbeiten:
+  `anonym konvertieren dok.pdf --jobs 1`. Andere große Programme schließen.
+- Sonst: `--kein-entzerren --keine-drehung` ausprobieren.
+
+**Sehr große Scans** (z. B. 1200 dpi, über 100 Megapixel pro Seite) werden automatisch nur für
+die Texterkennung auf etwa 600 dpi verkleinert. Das PDF selbst bleibt unverändert. Für OCR sind
+300–400 dpi ideal. Wer selbst scannt, spart mit 300 dpi viel Zeit und Speicher.
 
 ## Testdokumente erzeugen
 

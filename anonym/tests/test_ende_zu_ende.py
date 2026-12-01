@@ -138,3 +138,48 @@ def test_netzwerk_ist_gesperrt():
         s.close()
     with pytest.raises(NetzwerkGesperrt):
         socket.getaddrinfo("example.org", 443)
+
+
+def test_sehr_grosser_scan_ohne_warnung(anonymisierer, tmp_path, recwarn):
+    """Scans mit ~1200 dpi (≈150 Megapixel/Seite) werden für Tesseract verkleinert,
+    ohne DecompressionBombWarning und ohne Absturz."""
+    from PIL import Image
+
+    dok = erzeuge_dokument(77)
+    dok.seiten = dok.seiten[:1]
+    pdf = dokument_zu_pdf(dok, tmp_path / "gross.pdf", dpi=1250)
+    aus, erg = konvertiere(pdf, tmp_path, anonymisierer, "test-passwort", kdf_n_log2=10)
+    assert not [w for w in recwarn if issubclass(w.category, Image.DecompressionBombWarning)]
+    anonym_text = docx_text(aus.docx)
+    for typ, wert in dok.pii:
+        if enthaelt_ocr(erg.text_original, wert):
+            assert not enthaelt_ocr(anonym_text, wert), f"{typ} {wert!r} nicht anonymisiert"
+
+
+def test_tesseract_absturz_wird_verstaendlich_gemeldet(tmp_path, monkeypatch):
+    """Ein abstürzender Tesseract (z. B. Speichermangel) liefert eine erklärende Meldung."""
+    import os
+    import shutil
+
+    from anonym.ocr import OcrFehler, pdf_zu_seiten
+
+    echt = shutil.which("tesseract")
+    bin_ordner = tmp_path / "bin"
+    bin_ordner.mkdir()
+    falsch = bin_ordner / "tesseract"
+    falsch.write_text(
+        "#!/bin/sh\n"
+        f'case "$*" in *--version*|*--list-langs*|*--print-parameters*) exec {echt} "$@";; esac\n'
+        'echo "Error: simulierter Absturz" >&2\n'
+        "kill -9 $$\n"
+    )
+    falsch.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{bin_ordner}{os.pathsep}{os.environ['PATH']}")
+
+    pdf = dokument_zu_pdf(erzeuge_dokument(5), tmp_path / "t.pdf", dpi=150)
+    with pytest.raises(OcrFehler) as info:
+        pdf_zu_seiten(pdf, drehen=False)
+    meldung = str(info.value)
+    assert "Rückgabewert -9" in meldung
+    assert "Arbeitsspeicher" in meldung
+    assert "simulierter Absturz" in meldung
