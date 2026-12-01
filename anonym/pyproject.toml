@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anonym"
+version = "0.1.0"
+description = "Offline: Bild-PDF -> OCR -> Anonymisierung -> Word, mit verschlüsselter Rückübersetzung"
+requires-python = ">=3.11"
+dependencies = [
+    "ocrmypdf>=16.0",
+    "presidio-analyzer>=2.2.350",
+    "spacy>=3.7,<3.9",
+    "python-docx>=1.1",
+    "cryptography>=42.0",
+]
+
+[project.scripts]
+anonym = "anonym.cli:main"
+
+[tool.setuptools]
+packages = ["anonym"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
